@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convertisseur Universel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .input-glow:focus {
+      box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+    }
+    .pulse-dot {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .swap-btn:hover svg {
+      transform: rotate(180deg);
+    }
+    .swap-btn svg {
+      transition: transform 0.3s ease;
+    }
+    .result-appear {
+      animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="h-full gradient-bg text-white overflow-auto">
+  <div class="min-h-full w-full p-6 md:p-8">
+    <div class="max-w-2xl mx-auto">
+      
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <h1 id="app-title" class="text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-pink-500 via-red-400 to-yellow-400 bg-clip-text text-transparent">
+          Convertisseur Universel
+        </h1>
+        <p class="text-gray-400 text-lg">Kilomètres ↔ Miles • Euros ↔ Dollars</p>
+      </header>
+
+      <!-- Distance Converter -->
+      <section class="glass-card rounded-3xl p-6 md:p-8 mb-6">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+          </div>
+          <h2 id="distance-title" class="text-xl font-semibold text-white">Distance</h2>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center gap-4">
+          <!-- Input -->
+          <div class="flex-1 w-full">
+            <label class="block text-sm text-gray-400 mb-2" id="distance-from-label">Kilomètres</label>
+            <input 
+              type="number" 
+              id="distance-input" 
+              placeholder="0"
+              class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-2xl font-semibold text-white placeholder-gray-500 focus:outline-none input-glow transition-all"
+            >
+          </div>
+
+          <!-- Swap Button -->
+          <button id="distance-swap" class="swap-btn w-12 h-12 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 flex items-center justify-center hover:scale-110 transition-transform mt-6 md:mt-4">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+            </svg>
+          </button>
+
+          <!-- Output -->
+          <div class="flex-1 w-full">
+            <label class="block text-sm text-gray-400 mb-2" id="distance-to-label">Miles</label>
+            <div class="w-full bg-emerald-500/20 border border-emerald-500/30 rounded-2xl px-5 py-4">
+              <span id="distance-result" class="text-2xl font-semibold text-emerald-400">0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Currency Converter -->
+      <section class="glass-card rounded-3xl p-6 md:p-8 mb-6">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h2 id="currency-title" class="text-xl font-semibold text-white">Devise</h2>
+          </div>
+          
+          <!-- Live Rate Indicator -->
+          <div class="flex items-center gap-2 text-sm">
+            <span class="pulse-dot w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="text-gray-400">Taux: <span id="current-rate" class="text-pink-400 font-medium">1.08</span></span>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center gap-4">
+          <!-- Input -->
+          <div class="flex-1 w-full">
+            <label class="block text-sm text-gray-400 mb-2" id="currency-from-label">Euros (€)</label>
+            <input 
+              type="number" 
+              id="currency-input" 
+              placeholder="0"
+              class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-2xl font-semibold text-white placeholder-gray-500 focus:outline-none input-glow transition-all"
+            >
+          </div>
+
+          <!-- Swap Button -->
+          <button id="currency-swap" class="swap-btn w-12 h-12 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 flex items-center justify-center hover:scale-110 transition-transform mt-6 md:mt-4">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+            </svg>
+          </button>
+
+          <!-- Output -->
+          <div class="flex-1 w-full">
+            <label class="block text-sm text-gray-400 mb-2" id="currency-to-label">Dollars ($)</label>
+            <div class="w-full bg-pink-500/20 border border-pink-500/30 rounded-2xl px-5 py-4">
+              <span id="currency-result" class="text-2xl font-semibold text-pink-400">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refresh Rate Button -->
+        <button id="refresh-rate" class="mt-4 w-full py-3 rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:bg-white/10 hover:text-white transition-all flex items-center justify-center gap-2">
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="refresh-text">Actualiser le taux de change</span>
+        </button>
+      </section>
+
+      <!-- Info Card -->
+      <div class="glass-card rounded-2xl p-5 text-center">
+        <p class="text-gray-400 text-sm">
+          💡 Le taux de change EUR/USD est récupéré via l'API Frankfurter
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Configuration par défaut
+    const defaultConfig = {
+      app_title: 'Convertisseur Universel',
+      distance_label: 'Distance',
+      currency_label: 'Devise',
+      primary_color: '#e94560',
+      secondary_color: '#1a1a2e',
+      text_color: '#ffffff',
+      accent_color: '#10b981',
+      surface_color: '#16213e'
+    };
+
+    let config = { ...defaultConfig };
+
+    // État de l'application
+    let distanceMode = 'km-to-miles'; // ou 'miles-to-km'
+    let currencyMode = 'eur-to-usd'; // ou 'usd-to-eur'
+    let exchangeRate = 1.08; // Taux par défaut
+
+    // Constantes de conversion
+    const KM_TO_MILES = 0.621371;
+    const MILES_TO_KM = 1.60934;
+
+    // Éléments DOM
+    const distanceInput = document.getElementById('distance-input');
+    const distanceResult = document.getElementById('distance-result');
+    const distanceSwap = document.getElementById('distance-swap');
+    const distanceFromLabel = document.getElementById('distance-from-label');
+    const distanceToLabel = document.getElementById('distance-to-label');
+
+    const currencyInput = document.getElementById('currency-input');
+    const currencyResult = document.getElementById('currency-result');
+    const currencySwap = document.getElementById('currency-swap');
+    const currencyFromLabel = document.getElementById('currency-from-label');
+    const currencyToLabel = document.getElementById('currency-to-label');
+    const currentRateEl = document.getElementById('current-rate');
+    const refreshBtn = document.getElementById('refresh-rate');
+    const refreshIcon = document.getElementById('refresh-icon');
+    const refreshText = document.getElementById('refresh-text');
+
+    // Fonction de conversion distance
+    function convertDistance() {
+      const value = parseFloat(distanceInput.value) || 0;
+      let result;
+      
+      if (distanceMode === 'km-to-miles') {
+        result = value * KM_TO_MILES;
+      } else {
+        result = value * MILES_TO_KM;
+      }
+      
+      distanceResult.textContent = result.toFixed(2);
+      distanceResult.classList.remove('result-appear');
+      void distanceResult.offsetWidth;
+      distanceResult.classList.add('result-appear');
+    }
+
+    // Fonction de conversion devise
+    function convertCurrency() {
+      const value = parseFloat(currencyInput.value) || 0;
+      let result;
+      
+      if (currencyMode === 'eur-to-usd') {
+        result = value * exchangeRate;
+      } else {
+        result = value / exchangeRate;
+      }
+      
+      currencyResult.textContent = result.toFixed(2);
+      currencyResult.classList.remove('result-appear');
+      void currencyResult.offsetWidth;
+      currencyResult.classList.add('result-appear');
+    }
+
+    // Swap distance
+    function swapDistance() {
+      if (distanceMode === 'km-to-miles') {
+        distanceMode = 'miles-to-km';
+        distanceFromLabel.textContent = 'Miles';
+        distanceToLabel.textContent = 'Kilomètres';
+      } else {
+        distanceMode = 'km-to-miles';
+        distanceFromLabel.textContent = 'Kilomètres';
+        distanceToLabel.textContent = 'Miles';
+      }
+      convertDistance();
+    }
+
+    // Swap currency
+    function swapCurrency() {
+      if (currencyMode === 'eur-to-usd') {
+        currencyMode = 'usd-to-eur';
+        currencyFromLabel.textContent = 'Dollars ($)';
+        currencyToLabel.textContent = 'Euros (€)';
+      } else {
+        currencyMode = 'eur-to-usd';
+        currencyFromLabel.textContent = 'Euros (€)';
+        currencyToLabel.textContent = 'Dollars ($)';
+      }
+      convertCurrency();
+    }
+
+    // Récupérer le taux de change
+    async function fetchExchangeRate() {
+      refreshIcon.classList.add('animate-spin');
+      refreshText.textContent = 'Chargement...';
+      refreshBtn.disabled = true;
+      
+      try {
+        const response = await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD');
+        const data = await response.json();
+        exchangeRate = data.rates.USD;
+        currentRateEl.textContent = exchangeRate.toFixed(4);
+        convertCurrency();
+        refreshText.textContent = 'Taux mis à jour !';
+        setTimeout(() => {
+          refreshText.textContent = 'Actualiser le taux de change';
+        }, 2000);
+      } catch (error) {
+        refreshText.textContent = 'Erreur - Réessayer';
+        setTimeout(() => {
+          refreshText.textContent = 'Actualiser le taux de change';
+        }, 2000);
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+        refreshBtn.disabled = false;
+      }
+    }
+
+    // Event listeners
+    distanceInput.addEventListener('input', convertDistance);
+    distanceSwap.addEventListener('click', swapDistance);
+    currencyInput.addEventListener('input', convertCurrency);
+    currencySwap.addEventListener('click', swapCurrency);
+    refreshBtn.addEventListener('click', fetchExchangeRate);
+
+    // Fonction de mise à jour de l'UI
+    async function onConfigChange(cfg) {
+      document.getElementById('app-title').textContent = cfg.app_title || defaultConfig.app_title;
+      document.getElementById('distance-title').textContent = cfg.distance_label || defaultConfig.distance_label;
+      document.getElementById('currency-title').textContent = cfg.currency_label || defaultConfig.currency_label;
+    }
+
+    // Initialisation Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                cfg.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => cfg.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                cfg.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                cfg.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                cfg.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                cfg.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['app_title', cfg.app_title || defaultConfig.app_title],
+          ['distance_label', cfg.distance_label || defaultConfig.distance_label],
+          ['currency_label', cfg.currency_label || defaultConfig.currency_label]
+        ])
+      });
+    }
+
+    // Charger le taux initial
+    fetchExchangeRate();
+  </script>
+</body>
+</html>
